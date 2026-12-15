@@ -8,4 +8,4 @@
    - Policy: Allow > Emails = إيميلات المصرّح لهم (متطوعين + إداريين + المسؤول)
    - Login method: One-time PIN
    انسخ Application Audience (AUD) و Team domain إلى wrangler.toml ثم أعد النشر.
-7) ضع banner.jpg داخل public/
+7) ضع banner.jpg داخل public/    
