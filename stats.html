@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإحصائيات والسجلات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <nav class="nav"><a href="index.html" class="ACT1">تسجيل اقتراح / شكوى</a><a href="stats.html" id="statsLink" class="active" hidden>الإحصائيات والسجلات</a></nav>
+  <div class="who" id="who"><a href="/cdn-cgi/access/logout" style="font-size:14px;color:#fff" id="outLink">خروج</a></div></div></header>
+<main class="wrap">
+  <div id="denied" class="card" hidden></div>
+  <div id="app">
+    <h1>الإحصائيات والسجلات</h1>
+    <p class="sub">اضغط زر واتساب بجانب أي سجل لمراسلة صاحبه مباشرة</p>
+    <div class="stats">
+      <div class="stat"><b id="nAll">0</b><small>الإجمالي</small></div>
+      <div class="stat"><b id="nSug">0</b><small>اقتراحات</small></div>
+      <div class="stat"><b id="nCom">0</b><small>شكاوى</small></div>
+      <div class="stat"><b id="nNew">0</b><small>جديد</small></div>
+    </div>
+    <div class="filters">
+      <select id="fKind" aria-label="النوع"><option value="">كل الأنواع</option><option>اقتراح</option><option>شكوى</option></select>
+      <select id="fRole" aria-label="الصفة"><option value="">متطوع وإداري</option><option>متطوع</option><option>إداري</option></select>
+      <select id="fStatus" aria-label="الحالة"><option value="">كل الحالات</option><option>جديد</option><option>قيد المتابعة</option><option>تم الحل</option></select>
+      <input id="fSearch" placeholder="بحث بالاسم أو الجوال أو النص" aria-label="بحث">
+    </div>
+    <div class="actions" style="margin-bottom:14px"><button class="btn ghost" id="exportBtn" type="button">تصدير CSV</button></div>
+    <div id="list"></div>
+  </div>
+</main>
+<script src="app.js"></script>
+<script>initStats();</script>
+</body>
+</html>
