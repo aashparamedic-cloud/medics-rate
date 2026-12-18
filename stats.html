@@ -4,35 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الإحصائيات والسجلات</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar"><div class="in">
-  <nav class="nav"><a href="index.html" class="ACT1">تسجيل اقتراح / شكوى</a><a href="stats.html" id="statsLink" class="active" hidden>الإحصائيات والسجلات</a></nav>
-  <div class="who" id="who"><a href="/cdn-cgi/access/logout" style="font-size:14px;color:#fff" id="outLink">خروج</a></div></div></header>
-<main class="wrap">
+<main class="page">
+  <div class="topbar no-print" id="who"><span id="whoEmail" dir="ltr"></span><button type="button" class="btn ghost" id="outBtn" hidden>خروج</button></div>
+  <h1 class="page-title">الإحصائيات والسجلات</h1>
+  <p class="sub">اضغط واتساب بجانب أي سجل لمراسلة صاحبه مباشرة</p>
+  <nav class="nav no-print"><a href="index.html" >تسجيل اقتراح / شكوى</a><a href="stats.html" id="statsLink" class="on" hidden>الإحصائيات والسجلات</a></nav>
   <div id="denied" class="card" hidden></div>
-  <div id="app">
-    <h1>الإحصائيات والسجلات</h1>
-    <p class="sub">اضغط زر واتساب بجانب أي سجل لمراسلة صاحبه مباشرة</p>
-    <div class="stats">
-      <div class="stat"><b id="nAll">0</b><small>الإجمالي</small></div>
-      <div class="stat"><b id="nSug">0</b><small>اقتراحات</small></div>
-      <div class="stat"><b id="nCom">0</b><small>شكاوى</small></div>
-      <div class="stat"><b id="nNew">0</b><small>جديد</small></div>
-    </div>
-    <div class="filters">
-      <select id="fKind" aria-label="النوع"><option value="">كل الأنواع</option><option>اقتراح</option><option>شكوى</option></select>
-      <select id="fRole" aria-label="الصفة"><option value="">متطوع وإداري</option><option>متطوع</option><option>إداري</option></select>
-      <select id="fStatus" aria-label="الحالة"><option value="">كل الحالات</option><option>جديد</option><option>قيد المتابعة</option><option>تم الحل</option></select>
-      <input id="fSearch" placeholder="بحث بالاسم أو الجوال أو النص" aria-label="بحث">
-    </div>
-    <div class="actions" style="margin-bottom:14px"><button class="btn ghost" id="exportBtn" type="button">تصدير CSV</button></div>
-    <div id="list"></div>
+  <section id="loginBox" class="card login" hidden>
+    <h2>تسجيل الدخول</h2>
+    <p id="loginMsg" class="msg" role="alert" style="margin-bottom:10px"></p>
+    <form id="loginForm">
+      <div style="margin-bottom:12px"><label for="lEmail">الإيميل</label><input id="lEmail" type="email" dir="ltr" autocomplete="username" required></div>
+      <div style="margin-bottom:6px"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password" required></div>
+      <div class="actions"><button class="btn" type="submit">دخول</button></div>
+      <p class="hint" style="margin-top:10px">الدخول للأشخاص المصرّح لهم فقط.</p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card stats-card">
+      <div class="card-head">
+        <h2>الإحصائيات</h2>
+        <button type="button" class="btn ghost no-print" id="printStats">طباعة الإحصائيات</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="nAll">0</b><span>الإجمالي</span></div>
+        <div class="stat"><b id="nSug">0</b><span>اقتراحات</span></div>
+        <div class="stat"><b id="nCom">0</b><span>شكاوى</span></div>
+        <div class="stat"><b id="nNew">0</b><span>جديد</span></div>
+        <div class="stat"><b id="nUrg">0</b><span>عاجل</span></div>
+      </div>
+      <div class="bars"><h3>حسب التصنيف</h3><div id="barsCat"></div></div>
+    </section>
+
+    <section class="card rec-card" style="margin-top:28px">
+      <div class="card-head">
+        <h2>السجلات</h2>
+        <div class="actions no-print" style="margin:0">
+          <button type="button" class="btn ghost" id="exportBtn">تصدير CSV</button>
+          <button type="button" class="btn ghost" id="printRec">طباعة السجلات</button>
+        </div>
+      </div>
+      <p class="print-only" id="printDate"></p>
+      <div class="grid no-print" style="margin-bottom:16px">
+        <select id="fKind" aria-label="النوع"><option value="">كل الأنواع</option><option>اقتراح</option><option>شكوى</option></select>
+        <select id="fRole" aria-label="الصفة"><option value="">متطوع وإداري</option><option>متطوع</option><option>إداري</option></select>
+        <select id="fStatus" aria-label="الحالة"><option value="">كل الحالات</option><option>جديد</option><option>قيد المتابعة</option><option>تم الحل</option></select>
+        <input id="fSearch" placeholder="بحث بالاسم أو الجوال أو النص" aria-label="بحث">
+      </div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>التاريخ</th><th>الصفة</th><th>الاسم</th><th>الجوال (واتساب)</th><th>رقم الرخصة</th><th>الرخصة</th><th>النوع</th><th>التصنيف</th><th>الحالة</th><th>النص</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script src="app.js"></script>
 <script>initStats();</script>
 </body>

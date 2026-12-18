@@ -1,4 +1,4 @@
-const MAX_FILE_MB = 1;
+const MAX_FILE_MB = 2;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const normPhone = p => {
@@ -8,30 +8,37 @@ const normPhone = p => {
   else if (d.startsWith("5") && d.length === 9) d = "966" + d;
   return d;
 };
-function showMsg(el, text, type){ el.textContent = text; el.className = "msg show " + type; el.scrollIntoView({block:"center"}); }
+function showMsg(el, text, type){ el.textContent = text; el.className = "msg " + type; }
 
-async function getMe(){
-  try {
-    const r = await fetch("/api/me");
-    if (!r.ok) throw 0;
-    return await r.json();
-  } catch {
-    const d = $("#denied"); d.hidden = false; $("#app").hidden = true;
-    d.innerHTML = "<h2>لا تملك صلاحية</h2><p>سجّل الدخول بإيميل مصرّح له.</p>";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* يرجع {email,isAdmin} أو null ويعرض شاشة الدخول */
+async function guard(){
+  const { data:{ session } } = await db.auth.getSession();
+  if (!session){
+    $("#app").hidden = true; $("#loginBox").hidden = false;
+    $("#loginForm").onsubmit = async e => {
+      e.preventDefault();
+      const { error } = await db.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
+      if (error) return showMsg($("#loginMsg"), "الإيميل أو كلمة المرور غير صحيحة.", "err");
+      location.reload();
+    };
     return null;
   }
-}
-function setupHeader(me){
+  const { data: isAdmin } = await db.rpc("is_admin");
+  const me = { email: session.user.email, isAdmin: !!isAdmin };
+  $("#loginBox").hidden = true; $("#app").hidden = false;
+  $("#whoEmail").textContent = me.email;
+  const out = $("#outBtn"); out.hidden = false;
+  out.onclick = async () => { await db.auth.signOut(); location.reload(); };
   const link = $("#statsLink"); if (link) link.hidden = !me.isAdmin;
-  $("#who").insertAdjacentHTML("afterbegin", `<span dir="ltr">${esc(me.email)}</span>`);
+  return me;
 }
 
 /* ===== الفورم ===== */
 async function initForm(){
-  const me = await getMe(); if (!me) return;
-  setupHeader(me);
+  const me = await guard(); if (!me) return;
   const f = $("#theForm");
-
   f.onsubmit = async e => {
     e.preventDefault();
     const msg = $("#formMsg"), btn = f.querySelector('[type=submit]');
@@ -39,36 +46,44 @@ async function initForm(){
     if (phone.length < 11) return showMsg(msg, "رقم الجوال غير صحيح.", "err");
     if (f.message.value.trim().length < 5) return showMsg(msg, "اكتب نص الاقتراح أو الشكوى.", "err");
     const file = f.license.files[0];
+    const exts = {"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"};
+    if (file && !exts[file.type]) return showMsg(msg, "الرخصة: صورة أو PDF فقط.", "err");
     if (file && file.size > MAX_FILE_MB*1024*1024) return showMsg(msg, `حجم الرخصة أكبر من ${MAX_FILE_MB} ميجا.`, "err");
 
-    const fd = new FormData(f);
-    fd.set("phone", phone);
     btn.disabled = true;
+    let path = null;
     try {
-      const r = await fetch("/api/records", {method:"POST", body:fd});
-      const j = await r.json().catch(()=>({}));
-      if (!r.ok) throw new Error(j.error || "تعذّر الإرسال");
+      if (file){
+        path = crypto.randomUUID() + "." + exts[file.type];
+        const up = await db.storage.from("licenses").upload(path, file, {contentType:file.type});
+        if (up.error) throw up.error;
+      }
+      const { error } = await db.from("records").insert({
+        role: f.role.value, name: f.name.value.trim(), phone,
+        license_no: f.licenseNo.value.trim(), license_path: path,
+        kind: f.kind.value, category: f.category.value, priority: f.priority.value,
+        message: f.message.value.trim()
+      });
+      if (error){ if (path) await db.storage.from("licenses").remove([path]); throw error; }
       showMsg(msg, "تم الإرسال بنجاح. شكراً لك.", "ok");
       f.message.value=""; f.licenseNo.value=""; f.license.value="";
-    } catch(err){ showMsg(msg, err.message, "err"); }
+    } catch(err){ showMsg(msg, "تعذّر الإرسال: " + (err.message||""), "err"); }
     btn.disabled = false;
   };
-  $("#clearBtn").onclick = () => { f.message.value=""; f.licenseNo.value=""; f.license.value=""; $("#formMsg").className="msg"; };
+  $("#clearBtn").onclick = () => { f.message.value=""; f.licenseNo.value=""; f.license.value=""; $("#formMsg").className="msg"; $("#formMsg").textContent=""; };
 }
 
 /* ===== الإحصائيات ===== */
 async function initStats(){
-  const me = await getMe(); if (!me) return;
-  setupHeader(me);
+  const me = await guard(); if (!me) return;
   if (!me.isAdmin){
     $("#app").hidden = true; const d = $("#denied"); d.hidden = false;
     d.innerHTML = "<h2>هذه الصفحة للمسؤول فقط</h2>"; return;
   }
   let ALL = [];
   async function load(){
-    const r = await fetch("/api/records");
-    ALL = r.ok ? await r.json() : [];
-    render();
+    const { data } = await db.from("records").select("*").order("created_at", {ascending:false});
+    ALL = data || []; render();
   }
   ["fKind","fRole","fStatus","fSearch"].forEach(i => $("#"+i).addEventListener("input", render));
   $("#exportBtn").onclick = exportCSV;
@@ -83,39 +98,57 @@ async function initStats(){
     $("#nSug").textContent = ALL.filter(x=>x.kind==="اقتراح").length;
     $("#nCom").textContent = ALL.filter(x=>x.kind==="شكوى").length;
     $("#nNew").textContent = ALL.filter(x=>x.status==="جديد").length;
-    const list = filtered(), box = $("#list");
-    if (!list.length){ box.innerHTML = '<div class="empty">لا توجد سجلات مطابقة.</div>'; return; }
-    box.innerHTML = list.map(x => {
+    $("#nUrg").textContent = ALL.filter(x=>x.priority==="عاجل").length;
+
+    const cats = {}; ALL.forEach(x => cats[x.category||"عام"] = (cats[x.category||"عام"]||0)+1);
+    const max = Math.max(1, ...Object.values(cats));
+    $("#barsCat").innerHTML = Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v]) =>
+      `<div class="bar"><span class="n">${esc(k)}</span><span class="t"><i style="width:${v/max*100}%"></i></span><span class="c">${v}</span></div>`).join("")
+      || '<div class="empty">لا توجد بيانات.</div>';
+
+    const list = filtered(), body = $("#rows");
+    if (!list.length){ body.innerHTML = '<tr><td colspan="11" class="empty">لا توجد سجلات مطابقة.</td></tr>'; return; }
+    body.innerHTML = list.map(x => {
       const wa = `https://wa.me/${x.phone}?text=${encodeURIComponent("السلام عليكم "+x.name+"، بخصوص "+x.kind+" التي أرسلتها: ")}`;
-      const lic = x.has_license ? `<a href="/api/license/${x.id}" target="_blank" rel="noopener">عرض الرخصة</a>` : "بدون مرفق";
-      return `<article class="rec">
-        <div class="head">
-          <h3>${esc(x.name)} <span class="tag">${esc(x.role)}</span></h3>
-          <div><span class="tag ${x.kind==="شكوى"?"c":"s"}">${esc(x.kind)}</span><span class="tag">${esc(x.category)}</span>${x.priority==="عاجل"?'<span class="tag high">عاجل</span>':""}</div>
-        </div>
-        <p>${esc(x.message)}</p>
-        <div class="meta">
-          <a class="wa" href="${wa}" target="_blank" rel="noopener">واتساب ${esc(x.phone)}</a>
-          <span dir="ltr">${esc(x.email)}</span>
-          <span>رقم الرخصة: ${esc(x.license_no)||"—"}</span>
-          <span>${lic}</span>
-          <span>${new Date(x.created_at).toLocaleString("ar-SA")}</span>
-          <select data-id="${x.id}" class="st" aria-label="الحالة" style="width:auto;padding:3px 8px">
-            ${["جديد","قيد المتابعة","تم الحل"].map(o=>`<option ${o===x.status?"selected":""}>${o}</option>`).join("")}
-          </select>
-          <button class="btn ghost del" data-id="${x.id}" style="padding:3px 12px">حذف</button>
-        </div>
-      </article>`;
+      const lic = x.license_path ? `<a href="#" class="lic" data-path="${esc(x.license_path)}">عرض</a>` : "—";
+      return `<tr>
+        <td>${new Date(x.created_at).toLocaleDateString("ar-SA")}</td>
+        <td><span class="tag">${esc(x.role)}</span></td>
+        <td>${esc(x.name)}</td>
+        <td><a class="wa" href="${wa}" target="_blank" rel="noopener">${esc(x.phone)}</a></td>
+        <td>${esc(x.license_no)||"—"}</td>
+        <td>${lic}</td>
+        <td><span class="tag ${x.kind==="شكوى"?"c":""}">${esc(x.kind)}</span>${x.priority==="عاجل"?' <span class="tag u">عاجل</span>':""}</td>
+        <td>${esc(x.category)}</td>
+        <td><select data-id="${x.id}" class="st" aria-label="الحالة">${["جديد","قيد المتابعة","تم الحل"].map(o=>`<option ${o===x.status?"selected":""}>${o}</option>`).join("")}</select></td>
+        <td class="msgcell">${esc(x.message)}</td>
+        <td><button class="del" data-id="${x.id}">حذف</button></td>
+      </tr>`;
     }).join("");
-    box.querySelectorAll(".st").forEach(el => el.onchange = async () => {
-      await fetch("/api/records/"+el.dataset.id, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({status:el.value})});
-      load();
+    body.querySelectorAll(".st").forEach(el => el.onchange = async () => {
+      await db.from("records").update({status:el.value}).eq("id", el.dataset.id); load();
     });
-    box.querySelectorAll(".del").forEach(el => el.onclick = async () => {
+    body.querySelectorAll(".del").forEach(el => el.onclick = async () => {
       if (!confirm("حذف هذا السجل نهائياً؟")) return;
-      await fetch("/api/records/"+el.dataset.id, {method:"DELETE"}); load();
+      const r = ALL.find(v => v.id == el.dataset.id);
+      if (r?.license_path) await db.storage.from("licenses").remove([r.license_path]);
+      await db.from("records").delete().eq("id", el.dataset.id); load();
+    });
+    body.querySelectorAll(".lic").forEach(el => el.onclick = async e => {
+      e.preventDefault();
+      const w = window.open("", "_blank");
+      const { data, error } = await db.storage.from("licenses").createSignedUrl(el.dataset.path, 120);
+      if (error){ w.close(); return alert("تعذّر فتح الرخصة"); }
+      w.location = data.signedUrl;
     });
   }
+  const doPrint = cls => {
+    $("#printDate").textContent = "تاريخ الطباعة: " + new Date().toLocaleString("ar-SA");
+    document.body.className = cls; window.print();
+    setTimeout(() => document.body.className = "", 500);
+  };
+  $("#printStats").onclick = () => doPrint("print-stats");
+  $("#printRec").onclick = () => doPrint("print-records");
   function exportCSV(){
     const rows = [["التاريخ","الصفة","الاسم","الإيميل","الجوال","رقم الرخصة","النوع","التصنيف","الأولوية","الحالة","النص"]];
     filtered().forEach(x => rows.push([x.created_at,x.role,x.name,x.email,x.phone,x.license_no,x.kind,x.category,x.priority,x.status,x.message]));
