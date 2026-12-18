@@ -37,11 +37,11 @@ async function guard(){
 
 /* ===== الفورم ===== */
 async function initForm(){
-  const me = await guard(); if (!me) return;
   const f = $("#theForm");
   f.onsubmit = async e => {
     e.preventDefault();
     const msg = $("#formMsg"), btn = f.querySelector('[type=submit]');
+    if (f.website && f.website.value) return showMsg(msg, "تم الإرسال بنجاح. شكراً لك.", "ok");
     const phone = normPhone(f.phone.value);
     if (phone.length < 11) return showMsg(msg, "رقم الجوال غير صحيح.", "err");
     if (f.message.value.trim().length < 5) return showMsg(msg, "اكتب نص الاقتراح أو الشكوى.", "err");

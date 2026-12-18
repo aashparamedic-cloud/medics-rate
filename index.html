@@ -8,23 +8,10 @@
 </head>
 <body>
 <main class="page">
-  <div class="topbar no-print" id="who"><span id="whoEmail" dir="ltr"></span><button type="button" class="btn ghost" id="outBtn" hidden>خروج</button></div>
   <h1 class="page-title">صندوق الاقتراحات والشكاوى</h1>
   <p class="sub">للمتطوعين والإداريين — ملاحظاتك تصل مباشرة للمسؤول</p>
-  <nav class="nav no-print"><a href="index.html" class="on">تسجيل اقتراح / شكوى</a><a href="stats.html" id="statsLink"  hidden>الإحصائيات والسجلات</a></nav>
-  <div id="denied" class="card" hidden></div>
-  <section id="loginBox" class="card login" hidden>
-    <h2>تسجيل الدخول</h2>
-    <p id="loginMsg" class="msg" role="alert" style="margin-bottom:10px"></p>
-    <form id="loginForm">
-      <div style="margin-bottom:12px"><label for="lEmail">الإيميل</label><input id="lEmail" type="email" dir="ltr" autocomplete="username" required></div>
-      <div style="margin-bottom:6px"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" dir="ltr" autocomplete="current-password" required></div>
-      <div class="actions"><button class="btn" type="submit">دخول</button></div>
-      <p class="hint" style="margin-top:10px">الدخول للأشخاص المصرّح لهم فقط.</p>
-    </form>
-  </section>
 
-  <div id="app" hidden>
+  <div id="app">
     <img class="banner" src="banner.jpg" alt="" onerror="this.hidden=true">
     <form id="theForm" class="card" style="margin-top:28px" novalidate>
       <h2>بيانات المرسل</h2>
@@ -72,6 +59,7 @@
           <label for="priority">الأولوية</label>
           <select id="priority" name="priority"><option>عادي</option><option>عاجل</option></select>
         </div>
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><label>website<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="full">
           <label for="message">نص الاقتراح أو الشكوى</label>
           <textarea id="message" name="message" required></textarea>
@@ -84,6 +72,7 @@
       </div>
     </form>
   </div>
+  <p class="sub no-print" style="margin-top:-8px"><a href="stats.html" style="color:var(--maroon-600)">دخول المسؤولين</a></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
