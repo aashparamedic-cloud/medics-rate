@@ -8,12 +8,12 @@
 </head>
 <body>
 <main class="page">
-  <h1 class="page-title">صندوق الاقتراحات والشكاوى</h1>
+  <img class="banner" src="banner.jpg" alt="" onerror="this.hidden=true">
+    <h1 class="page-title">صندوق الاقتراحات والشكاوى</h1>
   <p class="sub">للمتطوعين والإداريين — ملاحظاتك تصل مباشرة للمسؤول</p>
 
   <div id="app">
-    <img class="banner" src="banner.jpg" alt="" onerror="this.hidden=true">
-    <form id="theForm" class="card" style="margin-top:28px" novalidate>
+    <form id="theForm" class="card" novalidate>
       <h2>بيانات المرسل</h2>
       <div class="grid">
         <div class="full">
@@ -30,8 +30,14 @@
       <div class="vitals">
         <b>الرخصة</b>
         <div class="grid">
-          <div><label for="licenseNo">رقم الرخصة</label><input id="licenseNo" name="licenseNo"></div>
-          <div>
+          <div class="full">
+            <label>هل يوجد لديك رخصة؟</label>
+            <div class="seg">
+              <label><input type="radio" name="hasLicense" value="yes"><span>نعم</span></label>
+              <label><input type="radio" name="hasLicense" value="no" checked><span>لا</span></label>
+            </div>
+          </div>
+          <div id="licFile" class="full" hidden>
             <label for="license">إرفاق الرخصة</label>
             <input id="license" name="license" type="file" accept="image/*,.pdf">
             <div class="hint">صورة أو PDF — حتى 2 ميجا</div>
@@ -46,7 +52,12 @@
           <div class="seg">
             <label><input type="radio" name="kind" value="اقتراح" checked><span>اقتراح</span></label>
             <label><input type="radio" name="kind" value="شكوى"><span>شكوى</span></label>
+            <label><input type="radio" name="kind" value="أخرى"><span>أخرى</span></label>
           </div>
+        </div>
+        <div>
+          <label for="cdate" id="cdateLbl">تاريخ الشكوى</label>
+          <input id="cdate" name="complaintDate" type="date" required>
         </div>
         <div>
           <label for="category">التصنيف</label>

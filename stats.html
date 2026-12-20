@@ -8,7 +8,8 @@
 </head>
 <body>
 <main class="page">
-  <div class="topbar no-print" id="who"><span id="whoEmail" dir="ltr"></span><button type="button" class="btn ghost" id="outBtn" hidden>خروج</button></div>
+  <img class="banner" src="banner.jpg" alt="" onerror="this.hidden=true">
+    <div class="topbar no-print" id="who"><span id="whoEmail" dir="ltr"></span><button type="button" class="btn ghost" id="outBtn" hidden>خروج</button></div>
   <h1 class="page-title">الإحصائيات والسجلات</h1>
   <p class="sub">اضغط واتساب بجانب أي سجل لمراسلة صاحبه مباشرة</p>
   <nav class="nav no-print"><a href="index.html" >تسجيل اقتراح / شكوى</a><a href="stats.html" id="statsLink" class="on" hidden>الإحصائيات والسجلات</a></nav>
@@ -34,6 +35,7 @@
         <div class="stat"><b id="nAll">0</b><span>الإجمالي</span></div>
         <div class="stat"><b id="nSug">0</b><span>اقتراحات</span></div>
         <div class="stat"><b id="nCom">0</b><span>شكاوى</span></div>
+        <div class="stat"><b id="nOth">0</b><span>أخرى</span></div>
         <div class="stat"><b id="nNew">0</b><span>جديد</span></div>
         <div class="stat"><b id="nUrg">0</b><span>عاجل</span></div>
       </div>
@@ -50,14 +52,14 @@
       </div>
       <p class="print-only" id="printDate"></p>
       <div class="grid no-print" style="margin-bottom:16px">
-        <select id="fKind" aria-label="النوع"><option value="">كل الأنواع</option><option>اقتراح</option><option>شكوى</option></select>
+        <select id="fKind" aria-label="النوع"><option value="">كل الأنواع</option><option>اقتراح</option><option>شكوى</option><option>أخرى</option></select>
         <select id="fRole" aria-label="الصفة"><option value="">متطوع وإداري</option><option>متطوع</option><option>إداري</option></select>
         <select id="fStatus" aria-label="الحالة"><option value="">كل الحالات</option><option>جديد</option><option>قيد المتابعة</option><option>تم الحل</option></select>
         <input id="fSearch" placeholder="بحث بالاسم أو الجوال أو النص" aria-label="بحث">
       </div>
       <div class="wrap">
         <table>
-          <thead><tr><th>التاريخ</th><th>الصفة</th><th>الاسم</th><th>الجوال (واتساب)</th><th>رقم الرخصة</th><th>الرخصة</th><th>النوع</th><th>التصنيف</th><th>الحالة</th><th>النص</th><th></th></tr></thead>
+          <thead><tr><th>تاريخ الإرسال</th><th>تاريخ الشكوى</th><th>الصفة</th><th>الاسم</th><th>الجوال (واتساب)</th><th>الرخصة</th><th>النوع</th><th>التصنيف</th><th>الحالة</th><th>النص</th><th></th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
